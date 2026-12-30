@@ -53,7 +53,7 @@ object ProjectTemplates {
             <?xml version="1.0" encoding="utf-8"?>
             <resources>
                 <string name="app_name">$safeName</string>
-                <string name="welcome_subtitle">Built with VibeApp on-device studio</string>
+                <string name="welcome_subtitle">Created in TAK1 AI Studio</string>
             </resources>
         """.trimIndent()
 

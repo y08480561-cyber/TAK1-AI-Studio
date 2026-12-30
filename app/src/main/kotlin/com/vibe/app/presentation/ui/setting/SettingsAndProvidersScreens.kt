@@ -488,7 +488,7 @@ fun SettingsScreen(
                             Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("About VibeApp", style = MaterialTheme.typography.titleSmall)
+                                Text("About TAK1 AI Studio", style = MaterialTheme.typography.titleSmall)
                                 Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -527,30 +527,49 @@ fun AboutScreen(onBack: () -> Unit) {
                 contentDescription = stringResource(R.string.cd_app_logo),
                 modifier = Modifier.size(84.dp).clip(RoundedCornerShape(22.dp))
             )
-            Text("VibeApp", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text("TAK1 AI Studio", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
             Text(
-                "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • GPL-3.0",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "On-device Android app studio rebuilt with Kotlin, Jetpack Compose, Room, DataStore, and Material 3. Supports multi-provider tool-calling agent loops (OpenAI, Anthropic, Google Gemini, Qwen, Ollama), Java/XML project workspaces, snapshot checkpoints, live XML layout wireframes, and a 5-stage validation & ZIP export pipeline.",
+                stringResource(R.string.gpl_license_notice),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    "Note: Direct APK sideloading (REQUEST_INSTALL_PACKAGES) is omitted for Google Play Creator Program compliance. Use Export ZIP Bundle to share validated project packages.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(14.dp)
-                )
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.paste_build_help_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        stringResource(R.string.paste_build_help_validation),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        stringResource(R.string.paste_build_help_zip),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        stringResource(R.string.paste_build_help_apk),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

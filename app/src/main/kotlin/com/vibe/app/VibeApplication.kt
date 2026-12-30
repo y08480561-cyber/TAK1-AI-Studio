@@ -11,6 +11,7 @@ import com.vibe.app.feature.agent.AgentLoopCoordinator
 import com.vibe.app.feature.agent.AgentToolRegistry
 import com.vibe.app.feature.agent.ProviderAgentGateway
 import com.vibe.app.feature.build.BuildPipeline
+import com.vibe.app.feature.pastebuild.PasteBuildEngine
 import com.vibe.app.feature.project.ProjectWorkspaceManager
 
 class AppContainer(context: Context) {
@@ -21,6 +22,7 @@ class AppContainer(context: Context) {
     val chatRepository: ChatRepository = ChatRepository(database)
     val workspaceManager: ProjectWorkspaceManager = ProjectWorkspaceManager(context)
     val buildPipeline: BuildPipeline = BuildPipeline(workspaceManager)
+    val pasteBuildEngine: PasteBuildEngine = PasteBuildEngine(workspaceManager, projectRepository, buildPipeline)
     val gateway: ProviderAgentGateway = ProviderAgentGateway()
     val toolRegistry: AgentToolRegistry = AgentToolRegistry(workspaceManager, projectRepository, buildPipeline)
     val agentLoop: AgentLoopCoordinator = AgentLoopCoordinator(

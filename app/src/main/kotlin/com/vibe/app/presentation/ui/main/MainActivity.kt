@@ -15,6 +15,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.vibe.app.AppContainer
 import com.vibe.app.VibeApplication
 import com.vibe.app.presentation.common.Route
 import com.vibe.app.presentation.theme.VibeAppTheme
@@ -22,6 +23,8 @@ import com.vibe.app.presentation.ui.chat.WorkspaceScreen
 import com.vibe.app.presentation.ui.diagnostic.DiagnosticScreen
 import com.vibe.app.presentation.ui.files.FilesEditorScreen
 import com.vibe.app.presentation.ui.home.HomeScreen
+import com.vibe.app.presentation.ui.pastebuild.PasteBuildScreen
+import com.vibe.app.presentation.ui.pastebuild.PasteBuildViewModel
 import com.vibe.app.presentation.ui.setting.AboutScreen
 import com.vibe.app.presentation.ui.setting.ProvidersScreen
 import com.vibe.app.presentation.ui.setting.SettingsScreen
@@ -42,6 +45,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     VibeNavHost(
+                        container = container,
                         viewModel = viewModel,
                         startAtSetup = !settings.onboardingCompleted
                     )
@@ -53,6 +57,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun VibeNavHost(
+    container: AppContainer,
     viewModel: MainViewModel,
     startAtSetup: Boolean
 ) {
@@ -76,8 +81,21 @@ private fun VibeNavHost(
             HomeScreen(
                 viewModel = viewModel,
                 onOpenWorkspace = { projectId -> navController.navigate(Route.Workspace(projectId)) },
+                onOpenPasteBuild = { navController.navigate(Route.PasteBuild()) },
                 onOpenProviders = { navController.navigate(Route.Providers) },
                 onOpenSettings = { navController.navigate(Route.Settings) }
+            )
+        }
+        composable<Route.PasteBuild> { entry ->
+            val route = entry.toRoute<Route.PasteBuild>()
+            val pasteViewModel: PasteBuildViewModel = viewModel(
+                factory = PasteBuildViewModel.factory(container, route.projectId)
+            )
+            PasteBuildScreen(
+                viewModel = pasteViewModel,
+                onBack = { navController.popBackStack() },
+                onOpenFiles = { projectId -> navController.navigate(Route.Files(projectId)) },
+                onOpenDiagnostics = { projectId -> navController.navigate(Route.Diagnostics(projectId)) }
             )
         }
         composable<Route.Workspace> { entry ->
@@ -88,6 +106,7 @@ private fun VibeNavHost(
                 onBack = { navController.popBackStack() },
                 onOpenFiles = { navController.navigate(Route.Files(route.projectId)) },
                 onOpenDiagnostics = { navController.navigate(Route.Diagnostics(route.projectId)) },
+                onOpenPasteBuild = { navController.navigate(Route.PasteBuild(route.projectId)) },
                 onOpenProviders = { navController.navigate(Route.Providers) }
             )
         }

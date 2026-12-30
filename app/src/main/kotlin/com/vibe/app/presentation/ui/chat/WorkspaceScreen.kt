@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ContentPasteGo
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.History
@@ -83,6 +84,7 @@ fun WorkspaceScreen(
     onBack: () -> Unit,
     onOpenFiles: () -> Unit,
     onOpenDiagnostics: () -> Unit,
+    onOpenPasteBuild: () -> Unit,
     onOpenProviders: () -> Unit
 ) {
     val context = LocalContext.current
@@ -190,6 +192,14 @@ fun WorkspaceScreen(
                             Icon(Icons.Default.MoreVert, contentDescription = "More actions")
                         }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Paste & Build") },
+                                leadingIcon = { Icon(Icons.Default.ContentPasteGo, contentDescription = null) },
+                                onClick = {
+                                    showMenu = false
+                                    onOpenPasteBuild()
+                                }
+                            )
                             DropdownMenuItem(
                                 text = { Text("Build Diagnostics") },
                                 leadingIcon = { Icon(Icons.Default.Build, contentDescription = null) },

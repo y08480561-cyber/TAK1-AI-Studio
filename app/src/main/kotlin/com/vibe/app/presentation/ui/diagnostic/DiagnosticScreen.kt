@@ -130,7 +130,7 @@ fun DiagnosticScreen(
                                 Text("No build report yet", style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Button(onClick = { viewModel.runBuild(projectId) }) {
-                                    Text("Run Build Pipeline")
+                                    Text("Run Validation & ZIP")
                                 }
                             }
                         }
@@ -153,7 +153,7 @@ fun DiagnosticScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        if (outcome.success) "Pipeline Passed" else "Pipeline Failed",
+                                        if (outcome.success) "Validation Passed (No APK Built)" else "Validation Failed",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = accent,
                                         fontWeight = FontWeight.Bold
@@ -170,12 +170,18 @@ fun DiagnosticScreen(
                                 if (!outcome.sha256Checksum.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        "Archive: ${formatBytes(outcome.packageSizeBytes)} • SHA-256 ${outcome.sha256Checksum.take(18)}…",
+                                        "ZIP: ${formatBytes(outcome.packageSizeBytes)} • SHA-256 ${outcome.sha256Checksum.take(18)}… (checksum only)",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontFamily = JetBrainsMonoFontFamily,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    stringResource(R.string.paste_build_help_apk),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 if (outcome.success) {
                                     Spacer(modifier = Modifier.height(10.dp))
                                     OutlinedButton(
@@ -184,7 +190,7 @@ fun DiagnosticScreen(
                                     ) {
                                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Export Source Bundle (ZIP)")
+                                        Text(stringResource(R.string.paste_build_export_zip))
                                     }
                                 }
                             }

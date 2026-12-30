@@ -1,23 +1,52 @@
 <resources>
-    <string name="app_name">VibeApp</string>
-    <string name="app_tagline">Build Android apps with natural language</string>
-    <string name="cd_app_logo">VibeApp logo</string>
+    <string name="app_name">TAK1 AI Studio</string>
+    <string name="app_tagline">Offline Android workspace, Paste &amp; Build, and optional AI agent</string>
+    <string name="cd_app_logo">TAK1 AI Studio logo</string>
     <string name="cd_back">Navigate back</string>
     <string name="cd_new_project">Create new project</string>
-    <string name="cd_run_build">Run build pipeline</string>
+    <string name="cd_run_build">Run validation pipeline</string>
     <string name="cd_send_message">Send prompt</string>
     <string name="cd_stop_agent">Stop agent</string>
     <string name="cd_open_files">Open project files</string>
     <string name="cd_open_memo">Open project memo</string>
     <string name="cd_open_snapshots">Open snapshot history</string>
     <string name="cd_open_diagnostics">Open build diagnostics</string>
-    <string name="cd_share_export">Export project package</string>
+    <string name="cd_share_export">Export project ZIP bundle</string>
     <string name="cd_settings">Open settings</string>
     <string name="cd_delete_project">Delete project</string>
     <string name="cd_save_file">Save file</string>
     <string name="cd_add_file">Add new file</string>
     <string name="cd_toggle_preview">Toggle layout preview</string>
+    <string name="cd_paste_build_help">Open Paste &amp; Build help</string>
+    <string name="cd_clear_paste">Clear pasted text</string>
+    <string name="cd_load_sample">Load offline sample</string>
+
     <string name="nav_projects">Projects</string>
+    <string name="nav_paste_build">Paste &amp; Build</string>
     <string name="nav_providers">Providers</string>
     <string name="nav_settings">Settings</string>
+
+    <string name="paste_build_title">Paste &amp; Build</string>
+    <string name="paste_build_subtitle">Offline multi-file import, validation, snapshot/undo, and ZIP export. No API key or network required.</string>
+    <string name="paste_build_input_label">Paste multi-file content (### path or JSON manifest)</string>
+    <string name="paste_build_input_hint">### src/main/res/layout/activity_main.xml\n&lt;LinearLayout ... /&gt;\n\nOr JSON: {\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}</string>
+    <string name="paste_build_preview_title">Parsed Files Preview</string>
+    <string name="paste_build_conflicts_title">Workspace Conflicts</string>
+    <string name="paste_build_apply">Apply Safely</string>
+    <string name="paste_build_undo">Undo Last Apply</string>
+    <string name="paste_build_validate">Validate &amp; Package ZIP</string>
+    <string name="paste_build_export_zip">Export ZIP Bundle</string>
+    <string name="paste_build_new_workspace">Create New Project from Paste</string>
+    <string name="paste_build_offline_badge">Offline • No API Key • No Shell Exec</string>
+    <string name="paste_build_conflict_overwrite">Overwrite existing</string>
+    <string name="paste_build_conflict_skip">Skip existing</string>
+    <string name="paste_build_format_auto">Auto</string>
+    <string name="paste_build_format_delimited">### Path</string>
+    <string name="paste_build_format_json">JSON</string>
+    <string name="paste_build_help_title">Validation vs. ZIP Export vs. APK Build</string>
+    <string name="paste_build_help_validation">Project Validation (on-device): Parses XML resources, checks @string/@color and R.* references, validates Java brace/paren balance and class names, and inspects Gradle markers without running any pasted scripts.</string>
+    <string name="paste_build_help_zip">ZIP Export (on-device): Packages the workspace and generated R.java symbol stub into a shareable source ZIP bundle with a SHA-256 digest.</string>
+    <string name="paste_build_help_apk">Actual APK Build (host toolchain required): Compiling, dexing, signing, and installing an APK requires Android Studio or a host Gradle + JDK + Android SDK toolchain. This app never fakes APK output, signing, emulator runs, or installs, and omits REQUEST_INSTALL_PACKAGES for Play Creator compliance.</string>
+    <string name="paste_build_limits_note">Safety limits: max 100 files • max 512 KB per file • max 1 MB total • relative paths only (no .., absolute paths, or symlinks).</string>
+    <string name="gpl_license_notice">Licensed under the GNU General Public License v3.0 (GPL-3.0). Based on VibeApp (意造) open-source Android studio architecture. Rebranded and extended as TAK1 AI Studio with offline Paste &amp; Build.</string>
 </resources>

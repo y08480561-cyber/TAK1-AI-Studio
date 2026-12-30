@@ -1,6 +1,6 @@
 {
-  "name": "VibeApp",
-  "description": "On-device Android app builder studio with multi-provider AI agent loops, real Java/XML workspace management, snapshots, and a multi-stage validation and packaging pipeline.",
+  "name": "TAK1 AI Studio",
+  "description": "Offline-capable Android project studio (GPL-3.0, based on VibeApp) with safe multi-file Paste & Build, snapshots/undo, Java/XML workspace validation, ZIP export, and optional AI provider agent loops.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

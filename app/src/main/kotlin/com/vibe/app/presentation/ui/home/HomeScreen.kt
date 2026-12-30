@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ContentPasteGo
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Folder
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.ContentPasteGo
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Settings
@@ -97,6 +99,7 @@ import com.vibe.app.presentation.ui.main.MainViewModel
 fun HomeScreen(
     viewModel: MainViewModel,
     onOpenWorkspace: (Long) -> Unit,
+    onOpenPasteBuild: () -> Unit,
     onOpenProviders: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
@@ -160,6 +163,13 @@ fun HomeScreen(
                         )
                         NavigationBarItem(
                             selected = false,
+                            onClick = onOpenPasteBuild,
+                            icon = { Icon(Icons.Outlined.ContentPasteGo, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_paste_build)) },
+                            modifier = Modifier.testTag("nav_paste_build_item")
+                        )
+                        NavigationBarItem(
+                            selected = false,
                             onClick = onOpenProviders,
                             icon = { Icon(Icons.Outlined.Hub, contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_providers)) }
@@ -187,6 +197,13 @@ fun HomeScreen(
                             onClick = {},
                             icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_projects)) }
+                        )
+                        NavigationRailItem(
+                            selected = false,
+                            onClick = onOpenPasteBuild,
+                            icon = { Icon(Icons.Outlined.ContentPasteGo, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_paste_build)) },
+                            modifier = Modifier.testTag("rail_paste_build_item")
                         )
                         NavigationRailItem(
                             selected = false,
@@ -235,7 +252,7 @@ fun HomeScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 StatPillCard(
-                                    label = "Valid Builds",
+                                    label = "Validated",
                                     value = passingCount.toString(),
                                     accent = StatusSuccess,
                                     modifier = Modifier.weight(1f)
@@ -246,6 +263,55 @@ fun HomeScreen(
                                     accent = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.weight(1f)
                                 )
+                            }
+                        }
+
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                                ),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(onClick = onOpenPasteBuild)
+                                    .testTag("home_paste_build_card")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.ContentPasteGo,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            stringResource(R.string.paste_build_title),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            stringResource(R.string.paste_build_offline_badge),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                                        )
+                                    }
+                                    TextButton(onClick = onOpenPasteBuild) {
+                                        Text("Open")
+                                    }
+                                }
                             }
                         }
 
@@ -272,12 +338,12 @@ fun HomeScreen(
                                         Spacer(modifier = Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                "Connect an AI provider",
+                                                "Optional: connect an AI provider",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                                             )
                                             Text(
-                                                "Add an API key (or Ollama URL) to enable the coding agent.",
+                                                "Paste & Build works offline. Add an API key (or Ollama URL) only for AI chat.",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                                             )
@@ -445,7 +511,7 @@ private fun StudioHeader(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "VibeApp",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineSmall
                 )
                 Text(

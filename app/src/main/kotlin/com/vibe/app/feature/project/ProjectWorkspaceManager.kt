@@ -5,6 +5,7 @@ import com.vibe.app.data.model.WorkspaceFileEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.file.Files
 import java.util.UUID
 
 class ProjectWorkspaceManager(private val context: Context) {
@@ -24,12 +25,34 @@ class ProjectWorkspaceManager(private val context: Context) {
     private fun intentFile(projectId: Long): File =
         File(projectRoot(projectId), ".vibe/intent.md")
 
-    private fun resolveSafeFile(projectId: Long, relativePath: String): File {
+    fun resolveSafeFile(projectId: Long, relativePath: String): File {
         val base = appDir(projectId).canonicalFile
-        val normalized = relativePath.trim().removePrefix("/")
-        val target = File(base, normalized).canonicalFile
-        require(target.path.startsWith(base.path)) { "Invalid path outside project workspace: $relativePath" }
+        val trimmed = relativePath.trim()
+        require(trimmed.isNotEmpty()) { "Path must not be empty" }
+        require(!trimmed.startsWith("/") && !trimmed.startsWith("\\")) { "Absolute paths are not allowed: $relativePath" }
+        require(!trimmed.contains('\\')) { "Backslashes are not allowed in paths: $relativePath" }
+        require(!trimmed.contains('\u0000')) { "Null bytes are not allowed in paths" }
+        require(!Regex("^[A-Za-z]:").containsMatchIn(trimmed)) { "Drive-letter paths are not allowed: $relativePath" }
+        val segments = trimmed.split('/')
+        require(segments.none { it == ".." || it.isEmpty() || it == "." }) { "Invalid or traversal path segment in: $relativePath" }
+        val rawTarget = File(base, trimmed)
+        checkNoSymlinkAlongPath(base, rawTarget)
+        val target = rawTarget.canonicalFile
+        val boundary = base.path + File.separator
+        require(target.path.startsWith(boundary)) { "Invalid path outside project workspace: $relativePath" }
         return target
+    }
+
+    private fun checkNoSymlinkAlongPath(base: File, target: File) {
+        var cursor: File? = target
+        val basePath = base.absolutePath
+        while (cursor != null && cursor.absolutePath.startsWith(basePath)) {
+            if (Files.isSymbolicLink(cursor.toPath())) {
+                throw IllegalArgumentException("Symbolic links are not allowed: ${cursor.name}")
+            }
+            if (cursor.absolutePath == basePath) break
+            cursor = cursor.parentFile
+        }
     }
 
     suspend fun initializeWorkspace(
@@ -62,7 +85,7 @@ class ProjectWorkspaceManager(private val context: Context) {
                 appendLine("- **Template**: `$templateId`")
                 appendLine()
                 appendLine("## Goal")
-                appendLine(description.ifBlank { "Native Java + XML Android application built with VibeApp." })
+                appendLine(description.ifBlank { "Native Java + XML Android application created in TAK1 AI Studio." })
             }
         )
     }

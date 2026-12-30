@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VibeApp"
+rootProject.name = "TAK1 AI Studio"
 include(":app")

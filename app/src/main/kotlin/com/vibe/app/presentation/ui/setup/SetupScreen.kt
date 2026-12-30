@@ -86,7 +86,7 @@ fun SetupScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "VibeApp Setup",
+                        text = "TAK1 AI Studio Setup",
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
@@ -169,7 +169,7 @@ fun SetupScreen(
                                         )
                                         Spacer(modifier = Modifier.height(16.dp))
                                         Text(
-                                            text = "VibeApp Studio",
+                                            text = "TAK1 AI Studio",
                                             style = MaterialTheme.typography.headlineLarge
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
@@ -201,7 +201,7 @@ fun SetupScreen(
                             1 -> {
                                 Text("Choose AI Provider", style = MaterialTheme.typography.headlineMedium)
                                 Text(
-                                    "Pick the default model provider for VibeApp's coding agent. You can add or switch providers anytime.",
+                                    "Optional: pick an AI provider for chat-assisted editing. Offline Paste & Build works with no API key or network.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

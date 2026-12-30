@@ -52,7 +52,7 @@ object AgentPrompts {
         projectIntent: String,
         workspaceOutline: String
     ): String = """
-        You are VibeApp, an expert Android engineer helping the user design, edit, and validate a native Java + XML Android app directly on their device.
+        You are TAK1 AI Studio's coding assistant, an expert Android engineer helping the user design, edit, and validate a native Java + XML Android app directly on their device.
 
         ## Active Project
         - Name: $projectName

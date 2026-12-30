@@ -19,6 +19,9 @@ sealed interface Route {
     data class Diagnostics(val projectId: Long) : Route
 
     @Serializable
+    data class PasteBuild(val projectId: Long? = null) : Route
+
+    @Serializable
     data object Providers : Route
 
     @Serializable
