@@ -1,574 +1,813 @@
 package com.vibe.app.presentation.ui.home
 
-import android.content.res.Configuration
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vibe.app.R
-import com.vibe.app.data.database.entity.ProjectBuildStatus
-import com.vibe.app.data.database.entity.ProjectWithChat
-import com.vibe.app.feature.projecticon.ProjectIconRenderer
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.shadow
+import com.vibe.app.data.database.entity.ProjectEntity
+import com.vibe.app.data.model.DefaultProjectTemplates
+import com.vibe.app.data.model.ProjectTemplate
+import com.vibe.app.presentation.common.formatRelativeTime
+import com.vibe.app.presentation.common.parseColorHex
+import com.vibe.app.presentation.theme.JetBrainsMonoFontFamily
+import com.vibe.app.presentation.theme.StatusError
+import com.vibe.app.presentation.theme.StatusSuccess
+import com.vibe.app.presentation.theme.StatusWarning
+import com.vibe.app.presentation.ui.main.MainViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel = hiltViewModel(),
-    settingOnClick: () -> Unit,
-    onProjectClick: (chatId: Int, enabledPlatforms: List<String>) -> Unit,
-    navigateToChat: (chatId: Int, enabledPlatforms: List<String>) -> Unit,
+    viewModel: MainViewModel,
+    onOpenWorkspace: (Long) -> Unit,
+    onOpenProviders: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
-    val listState = rememberLazyListState()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val projectListState by homeViewModel.projectListState.collectAsStateWithLifecycle()
-    val showDeleteWarningDialog by homeViewModel.showDeleteWarningDialog.collectAsStateWithLifecycle()
-    val searchQuery by homeViewModel.searchQuery.collectAsStateWithLifecycle()
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val platforms by viewModel.platforms.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
 
-    // Handle navigation events from ViewModel
-    LaunchedEffect(projectListState.navigationEvent) {
-        projectListState.navigationEvent?.let { event ->
-            when (event) {
-                is HomeViewModel.NavigationEvent.OpenProject -> {
-                    navigateToChat(event.chatId, event.enabledPlatforms)
-                    homeViewModel.consumeNavigationEvent()
-                }
-            }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var searchQuery by remember { mutableStateOf("") }
+    var showCreateSheet by remember { mutableStateOf(false) }
+    var selectedTemplate by remember { mutableStateOf(DefaultProjectTemplates.first()) }
+    var projectToDelete by remember { mutableStateOf<ProjectEntity?>(null) }
+
+    LaunchedEffect(statusMessage) {
+        statusMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearStatusMessage()
         }
     }
 
-    LaunchedEffect(lifecycleState) {
-        if (lifecycleState == Lifecycle.State.RESUMED &&
-            !projectListState.isSelectionMode &&
-            !projectListState.isSearchMode
-        ) {
-            homeViewModel.fetchProjects()
-            homeViewModel.fetchPlatformStatus()
+    val activePlatform = platforms.firstOrNull { it.id == settings.activePlatformId }
+        ?: platforms.firstOrNull { it.isDefault }
+        ?: platforms.firstOrNull()
+    val hasConfiguredKey = activePlatform != null && (!activePlatform.clientType.requiresApiKey || activePlatform.apiKey.isNotBlank())
+
+    val filteredProjects = remember(projects, searchQuery) {
+        if (searchQuery.isBlank()) projects
+        else projects.filter {
+            it.name.contains(searchQuery, ignoreCase = true) ||
+                it.packageName.contains(searchQuery, ignoreCase = true)
         }
     }
 
-    BackHandler(enabled = projectListState.isSelectionMode || projectListState.isSearchMode) {
-        when {
-            projectListState.isSelectionMode -> homeViewModel.disableSelectionMode()
-            projectListState.isSearchMode -> homeViewModel.disableSearchMode()
-        }
-    }
+    val passingCount = projects.count { it.lastBuildSuccess == true }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            HomeTopAppBar(
-                isSelectionMode = projectListState.isSelectionMode,
-                isSearchMode = projectListState.isSearchMode,
-                selectedCount = projectListState.selectedProjects.count { it },
-                scrollBehavior = scrollBehavior,
-                settingsOnClick = settingOnClick,
-                navigationOnClick = {
-                    if (projectListState.isSelectionMode) {
-                        homeViewModel.disableSelectionMode()
-                        return@HomeTopAppBar
-                    }
-                    if (projectListState.isSearchMode) {
-                        homeViewModel.disableSearchMode()
-                    } else {
-                        homeViewModel.enableSearchMode()
-                    }
-                },
-                onSearchQueryChanged = homeViewModel::updateSearchQuery,
-                searchQuery = searchQuery,
-            )
-        },
-        floatingActionButton = {
-            if (projectListState.isSelectionMode) {
-                DeleteProjectsButton(
-                    selectedCount = projectListState.selectedProjects.count { it },
-                    onClick = { homeViewModel.openDeleteWarningDialog() },
-                )
-            } else if (!projectListState.isSearchMode) {
-                NewProjectButton(
-                    expanded = listState.isScrollingUp(),
-                    isCreating = projectListState.creationState is HomeViewModel.ProjectCreationState.InProgress,
-                    onClick = { homeViewModel.createNewProject() },
-                )
-            }
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.padding(innerPadding),
-            state = listState,
-        ) {
-            if (!projectListState.isSearchMode) {
-                item { ProjectsTitle(scrollBehavior) }
-            }
-            if (projectListState.isSearchMode && projectListState.projects.isEmpty() && searchQuery.isNotEmpty()) {
-                item {
-                    Text(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        text = stringResource(R.string.no_search_results),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            itemsIndexed(projectListState.projects, key = { _, it -> it.project.projectId }) { idx, pwc ->
-                ProjectListItem(
-                    pwc = pwc,
-                    activeSessionPlatformName = homeViewModel.getActiveSessionPlatformName(pwc.project.chatId),
-                    isSelectionMode = projectListState.isSelectionMode,
-                    isSelected = projectListState.selectedProjects.getOrElse(idx) { false },
-                    onLongClick = {
-                        if (!projectListState.isSearchMode) {
-                            homeViewModel.enableSelectionMode()
-                            homeViewModel.selectProject(idx)
-                        }
-                    },
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp
+
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            floatingActionButton = {
+                ExtendedFloatingActionButton(
                     onClick = {
-                        if (projectListState.isSelectionMode) {
-                            homeViewModel.selectProject(idx)
-                        } else {
-                            val currentEnabledPlatforms = homeViewModel.platformState.value
-                                .filter { it.enabled }
-                                .map { it.uid }
-                                .takeIf { it.isNotEmpty() }
-                                ?: pwc.chat.enabledPlatform
-                            onProjectClick(pwc.project.chatId, currentEnabledPlatforms)
-                        }
+                        selectedTemplate = DefaultProjectTemplates.first()
+                        showCreateSheet = true
                     },
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("New App") },
+                    modifier = Modifier.testTag("new_project_fab")
                 )
-                if (idx < projectListState.projects.lastIndex) {
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            },
+            bottomBar = {
+                if (!useRail) {
+                    NavigationBar {
+                        NavigationBarItem(
+                            selected = true,
+                            onClick = {},
+                            icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_projects)) }
+                        )
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = onOpenProviders,
+                            icon = { Icon(Icons.Outlined.Hub, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_providers)) }
+                        )
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = onOpenSettings,
+                            icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_settings)) }
+                        )
+                    }
                 }
             }
-        }
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                if (useRail) {
+                    NavigationRail(modifier = Modifier.fillMaxHeight()) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        NavigationRailItem(
+                            selected = true,
+                            onClick = {},
+                            icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_projects)) }
+                        )
+                        NavigationRailItem(
+                            selected = false,
+                            onClick = onOpenProviders,
+                            icon = { Icon(Icons.Outlined.Hub, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_providers)) }
+                        )
+                        NavigationRailItem(
+                            selected = false,
+                            onClick = onOpenSettings,
+                            icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_settings)) }
+                        )
+                    }
+                }
 
-        if (showDeleteWarningDialog) {
-            DeleteWarningDialog(
-                onDismissRequest = homeViewModel::closeDeleteWarningDialog,
-                onConfirm = {
-                    val deletedCount = projectListState.selectedProjects.count { it }
-                    homeViewModel.deleteSelectedProjects()
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.deleted_projects, deletedCount),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                    homeViewModel.closeDeleteWarningDialog()
-                },
-            )
-        }
-    }
-}
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .widthIn(max = 760.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        item {
+                            StudioHeader(
+                                activeProviderName = activePlatform?.name ?: "No Provider",
+                                activeModel = settings.activeModelId.ifBlank { activePlatform?.clientType?.defaultModel ?: "Set up" },
+                                isReady = hasConfiguredKey,
+                                onTapProvider = onOpenProviders
+                            )
+                        }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun ProjectListItem(
-    pwc: ProjectWithChat,
-    activeSessionPlatformName: String?,
-    isSelectionMode: Boolean,
-    isSelected: Boolean,
-    onLongClick: () -> Unit,
-    onClick: () -> Unit,
-) {
-    ListItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(onLongClick = onLongClick, onClick = onClick)
-            .padding(start = 8.dp, end = 8.dp),
-        headlineContent = {
-            Text(
-                text = pwc.project.name,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
-        leadingContent = {
-            if (isSelectionMode) {
-                Checkbox(checked = isSelected, onCheckedChange = { onClick() })
-            } else {
-                ProjectListItemIcon(workspacePath = pwc.project.workspacePath)
-            }
-        },
-        trailingContent = {
-            BuildStatusBadge(status = pwc.project.buildStatus)
-        },
-        supportingContent = {
-            if (activeSessionPlatformName != null) {
-                Text(
-                    text = stringResource(R.string.home_session_thinking, activeSessionPlatformName),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                val displayText = pwc.lastMessageContent?.replace('\n', ' ')?.trim()
-                    ?: formatUpdatedAt(pwc.chat.updatedAt)
-                Text(
-                    text = displayText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-    )
-}
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                StatPillCard(
+                                    label = "Projects",
+                                    value = projects.size.toString(),
+                                    accent = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                StatPillCard(
+                                    label = "Valid Builds",
+                                    value = passingCount.toString(),
+                                    accent = StatusSuccess,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                StatPillCard(
+                                    label = "Providers",
+                                    value = platforms.count { it.apiKey.isNotBlank() || !it.clientType.requiresApiKey }.toString(),
+                                    accent = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
 
-@Composable
-private fun ProjectListItemIcon(workspacePath: String) {
-    val iconSize = 48.dp
-    val iconSizePx = with(LocalDensity.current) { iconSize.roundToPx() }
-    val iconSignature = ProjectIconRenderer.iconSignature(workspacePath)
-    val iconBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
-        initialValue = null,
-        workspacePath,
-        iconSignature,
-        iconSizePx,
-    ) {
-        value = ProjectIconRenderer.loadProjectIcon(workspacePath, iconSizePx)
-    }
-
-    Box(
-        modifier = Modifier
-            .size(iconSize)
-            .shadow(
-                elevation = 6.dp,
-                shape = RoundedCornerShape(12.dp),
-                ambientColor = Color.Black.copy(alpha = 0.1f),
-                spotColor = Color.Black.copy(alpha = 0.15f),
-            )
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (iconBitmap != null) {
-            Image(
-                bitmap = iconBitmap!!,
-                contentDescription = null,
-                modifier = Modifier.size(iconSize),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            Icon(
-                imageVector = ImageVector.vectorResource(id = R.drawable.ic_rounded_chat),
-                contentDescription = null,
-            )
-        }
-    }
-}
-
-@Composable
-private fun BuildStatusBadge(status: ProjectBuildStatus) {
-    when (status) {
-        ProjectBuildStatus.INITIALIZING -> CircularProgressIndicator(
-            modifier = Modifier.padding(4.dp),
-            strokeWidth = 2.dp,
-        )
-        ProjectBuildStatus.SUCCESS -> Badge(containerColor = MaterialTheme.colorScheme.tertiary) {
-            Text("\u2713")
-        }
-        ProjectBuildStatus.FAILED -> Badge(containerColor = MaterialTheme.colorScheme.error) {
-            Text("!")
-        }
-        ProjectBuildStatus.BUILDING -> CircularProgressIndicator(
-            modifier = Modifier.padding(4.dp),
-            strokeWidth = 2.dp,
-        )
-        ProjectBuildStatus.READY -> Unit
-    }
-}
-
-@Composable
-private fun DeleteProjectsButton(
-    selectedCount: Int,
-    onClick: () -> Unit,
-) {
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        icon = { Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.delete)) },
-        text = { Text(text = stringResource(R.string.delete) + " ($selectedCount)") },
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HomeTopAppBar(
-    isSelectionMode: Boolean,
-    isSearchMode: Boolean,
-    selectedCount: Int,
-    scrollBehavior: TopAppBarScrollBehavior,
-    settingsOnClick: () -> Unit,
-    navigationOnClick: () -> Unit,
-    onSearchQueryChanged: (String) -> Unit,
-    searchQuery: String,
-) {
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            scrolledContainerColor = if (isSelectionMode) MaterialTheme.colorScheme.primaryContainer else Color.Unspecified,
-            containerColor = if (isSelectionMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-            titleContentColor = if (isSelectionMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onBackground,
-        ),
-        title = {
-            when {
-                isSearchMode -> {
-                    TextField(
-                        value = searchQuery,
-                        onValueChange = onSearchQueryChanged,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.search_projects)) },
-                        singleLine = true,
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { onSearchQueryChanged("") }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
+                        item {
+                            androidx.compose.animation.AnimatedVisibility(visible = !hasConfiguredKey) {
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(onClick = onOpenProviders)
+                                        .testTag("setup_provider_banner")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Hub,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                        )
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                "Connect an AI provider",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                                            )
+                                            Text(
+                                                "Add an API key (or Ollama URL) to enable the coding agent.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
+                                            )
+                                        }
+                                        TextButton(onClick = onOpenProviders) {
+                                            Text("Set up")
+                                        }
+                                    }
                                 }
                             }
-                        },
-                    )
-                }
-                isSelectionMode -> {
-                    Text(
-                        modifier = Modifier.padding(4.dp),
-                        text = stringResource(R.string.projects_selected, selectedCount),
-                        maxLines = 1,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                else -> {
-                    Text(
-                        modifier = Modifier.padding(4.dp),
-                        text = stringResource(R.string.projects),
-                        maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = scrollBehavior.state.overlappedFraction),
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                        }
+
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    "Quick Start Templates",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    items(DefaultProjectTemplates) { template ->
+                                        TemplateCard(
+                                            template = template,
+                                            onClick = {
+                                                selectedTemplate = template
+                                                showCreateSheet = true
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (projects.isNotEmpty()) {
+                            item {
+                                OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    placeholder = { Text("Search projects or package names…") },
+                                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("search_projects_input")
+                                )
+                            }
+                        }
+
+                        if (filteredProjects.isEmpty()) {
+                            item {
+                                EmptyProjectsCard(
+                                    hasSearch = searchQuery.isNotBlank(),
+                                    onCreateClick = {
+                                        selectedTemplate = DefaultProjectTemplates.first()
+                                        showCreateSheet = true
+                                    }
+                                )
+                            }
+                        } else {
+                            item {
+                                Text(
+                                    "Your Projects",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
+                            items(filteredProjects, key = { it.id }) { project ->
+                                ProjectCard(
+                                    project = project,
+                                    onOpen = { onOpenWorkspace(project.id) },
+                                    onRunBuild = { viewModel.runBuild(project.id) },
+                                    onDelete = { projectToDelete = project }
+                                )
+                            }
+                        }
+
+                        item { Spacer(modifier = Modifier.height(80.dp)) }
+                    }
                 }
             }
-        },
-        navigationIcon = {
-            when {
-                isSelectionMode -> IconButton(modifier = Modifier.padding(4.dp), onClick = navigationOnClick) {
-                    Icon(Icons.Rounded.Close, tint = MaterialTheme.colorScheme.onPrimaryContainer, contentDescription = stringResource(R.string.close))
+        }
+    }
+
+    if (showCreateSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showCreateSheet = false },
+            sheetState = sheetState
+        ) {
+            CreateProjectSheetContent(
+                initialTemplate = selectedTemplate,
+                onCancel = { showCreateSheet = false },
+                onCreate = { name, pkgSuffix, desc, template ->
+                    showCreateSheet = false
+                    viewModel.createProject(
+                        name = name,
+                        packageSuffix = pkgSuffix,
+                        description = desc,
+                        templateId = template.id,
+                        accentHex = template.accentHex,
+                        onCreated = onOpenWorkspace
+                    )
                 }
-                isSearchMode -> IconButton(modifier = Modifier.padding(4.dp), onClick = navigationOnClick) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.close))
+            )
+        }
+    }
+
+    projectToDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { projectToDelete = null },
+            title = { Text("Delete \"${target.name}\"?") },
+            text = { Text("This permanently deletes the project workspace, snapshots, and build history.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteProject(target.id)
+                        projectToDelete = null
+                    }
+                ) {
+                    Text("Delete")
                 }
-                else -> IconButton(modifier = Modifier.padding(4.dp), onClick = navigationOnClick) {
-                    Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search_projects))
+            },
+            dismissButton = {
+                TextButton(onClick = { projectToDelete = null }) {
+                    Text("Cancel")
                 }
             }
-        },
-        actions = {
-            if (!isSelectionMode && !isSearchMode) {
-                IconButton(modifier = Modifier.padding(4.dp), onClick = settingsOnClick) {
-                    Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
-                }
-            }
-        },
-        scrollBehavior = scrollBehavior,
-    )
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProjectsTitle(scrollBehavior: TopAppBarScrollBehavior) {
-    Text(
+private fun StudioHeader(
+    activeProviderName: String,
+    activeModel: String,
+    isReady: Boolean,
+    onTapProvider: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
+                    )
+                )
+                .padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_vibe_launcher_art),
+                contentDescription = stringResource(R.string.cd_app_logo),
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "VibeApp",
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                Text(
+                    text = stringResource(R.string.app_tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .clickable(onClick = onTapProvider)
+                    .testTag("active_model_chip")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (isReady) StatusSuccess else StatusWarning)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = activeModel.take(16),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatPillCard(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall,
+                color = accent,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun TemplateCard(
+    template: ProjectTemplate,
+    onClick: () -> Unit
+) {
+    val accent = parseColorHex(template.accentHex)
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier
-            .padding(top = 32.dp)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        text = stringResource(R.string.projects),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 1.0F - scrollBehavior.state.overlappedFraction),
-        style = MaterialTheme.typography.headlineLarge,
-    )
-}
-
-@Composable
-private fun NewProjectButton(
-    modifier: Modifier = Modifier,
-    expanded: Boolean = true,
-    isCreating: Boolean = false,
-    onClick: () -> Unit = {},
-) {
-    val orientation = LocalConfiguration.current.orientation
-    val fabModifier = if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-        modifier.systemBarsPadding()
-    } else {
-        modifier
-    }
-    ExtendedFloatingActionButton(
-        modifier = fabModifier
-            .padding(bottom = 16.dp)
-            .shadow(
-                elevation = 12.dp,
-                shape = RoundedCornerShape(16.dp),
-                ambientColor = Color.Black.copy(alpha = 0.2f),
-                spotColor = Color.Black.copy(alpha = 0.35f),
-            ),
-        onClick = { if (!isCreating) onClick() },
-        expanded = expanded,
-        containerColor = Color(0xFF1A1A1A),
-        contentColor = Color.White,
-        icon = {
-            if (isCreating) {
-                CircularProgressIndicator(strokeWidth = 2.dp, color = Color.White)
-            } else {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_project))
+            .width(168.dp)
+            .clickable(onClick = onClick)
+            .testTag("template_card_${template.id}")
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Code,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
             }
-        },
-        text = { Text(text = stringResource(R.string.new_project)) },
-    )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                template.title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                template.subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
 }
 
 @Composable
-private fun DeleteWarningDialog(
-    onDismissRequest: () -> Unit,
-    onConfirm: () -> Unit,
+private fun ProjectCard(
+    project: ProjectEntity,
+    onOpen: () -> Unit,
+    onRunBuild: () -> Unit,
+    onDelete: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        title = { Text(stringResource(R.string.delete_selected_projects)) },
-        text = { Text(stringResource(R.string.this_operation_can_t_be_undone)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) { Text(stringResource(R.string.cancel)) }
-        },
-    )
-}
-
-@Composable
-private fun LazyListState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) { mutableIntStateOf(firstVisibleItemIndex) }
-    var previousScrollOffset by remember(this) { mutableIntStateOf(firstVisibleItemScrollOffset) }
-    return remember(this) {
-        derivedStateOf {
-            if (previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousScrollOffset >= firstVisibleItemScrollOffset
-            }.also {
-                previousIndex = firstVisibleItemIndex
-                previousScrollOffset = firstVisibleItemScrollOffset
+    val accent = parseColorHex(project.iconColorHex)
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .testTag("project_card_${project.id}")
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(accent),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = project.iconLabel.take(2),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        project.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        project.packageName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(onClick = onRunBuild) {
+                    Icon(
+                        Icons.Default.PlayArrow,
+                        contentDescription = stringResource(R.string.cd_run_build),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.cd_delete_project),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (project.description.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    project.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val (badgeColor, badgeText, badgeIcon) = when (project.lastBuildSuccess) {
+                    true -> Triple(StatusSuccess, "Passed • ${project.lastBuildDurationMs}ms", Icons.Default.CheckCircle)
+                    false -> Triple(StatusError, "${project.lastBuildErrorCount} error(s)", Icons.Default.Error)
+                    null -> Triple(StatusWarning, "Not built", Icons.Default.Code)
+                }
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = badgeColor.copy(alpha = 0.14f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(badgeIcon, contentDescription = null, tint = badgeColor, modifier = Modifier.size(13.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(badgeText, style = MaterialTheme.typography.labelMedium, color = badgeColor)
+                    }
+                }
+                Text(
+                    "API ${project.minSdk}–${project.targetSdk}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    formatRelativeTime(project.updatedAt),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
-    }.value
+    }
 }
 
-private fun formatUpdatedAt(unixSeconds: Long): String {
-    val date = Date(unixSeconds * 1000)
-    val now = Calendar.getInstance()
-    val target = Calendar.getInstance().apply { time = date }
-
-    return when {
-        isSameDay(now, target) -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(date)
-        isYesterday(now, target) -> {
-            val locale = Locale.getDefault()
-            val yesterday = if (locale.language == "zh") "昨天" else "Yesterday"
-            "$yesterday ${SimpleDateFormat("HH:mm", locale).format(date)}"
+@Composable
+private fun EmptyProjectsCard(
+    hasSearch: Boolean,
+    onCreateClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Code,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                if (hasSearch) "No matching projects" else "Start your first Android app",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                if (hasSearch) "Try a different search term." else "Pick a template above or tap New App to spin up a Java + XML workspace.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (!hasSearch) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(onClick = onCreateClick) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Create Project")
+                }
+            }
         }
-        now.get(Calendar.YEAR) == target.get(Calendar.YEAR) ->
-            SimpleDateFormat("MM/dd", Locale.getDefault()).format(date)
-        else ->
-            SimpleDateFormat("yyyy/MM/dd", Locale.getDefault()).format(date)
     }
 }
 
-private fun isSameDay(a: Calendar, b: Calendar): Boolean =
-    a.get(Calendar.YEAR) == b.get(Calendar.YEAR) &&
-        a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
+@Composable
+private fun CreateProjectSheetContent(
+    initialTemplate: ProjectTemplate,
+    onCancel: () -> Unit,
+    onCreate: (String, String, String, ProjectTemplate) -> Unit
+) {
+    var name by remember { mutableStateOf(initialTemplate.title) }
+    var pkgSuffix by remember { mutableStateOf(initialTemplate.defaultPackageSuffix) }
+    var description by remember { mutableStateOf(initialTemplate.subtitle) }
+    var template by remember { mutableStateOf(initialTemplate) }
 
-private fun isYesterday(now: Calendar, target: Calendar): Boolean {
-    val yesterday = Calendar.getInstance().apply {
-        timeInMillis = now.timeInMillis
-        add(Calendar.DAY_OF_YEAR, -1)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("New Android Project", style = MaterialTheme.typography.headlineSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(DefaultProjectTemplates) { item ->
+                val selected = template.id == item.id
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                    modifier = Modifier.clickable {
+                        template = item
+                        name = item.title
+                        pkgSuffix = item.defaultPackageSuffix
+                        description = item.subtitle
+                    }
+                ) {
+                    Text(
+                        item.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        }
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("App Name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("create_project_name_input")
+        )
+        OutlinedTextField(
+            value = pkgSuffix,
+            onValueChange = { pkgSuffix = it },
+            label = { Text("Package Suffix") },
+            prefix = { Text("com.vibe.generated.", style = MaterialTheme.typography.labelSmall) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("create_project_pkg_input")
+        )
+        OutlinedTextField(
+            value = description,
+            onValueChange = { description = it },
+            label = { Text("Project Goal / Description") },
+            maxLines = 3,
+            modifier = Modifier.fillMaxWidth().testTag("create_project_desc_input")
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(50.dp)) {
+                Text("Cancel")
+            }
+            Button(
+                onClick = { onCreate(name, pkgSuffix, description, template) },
+                enabled = name.isNotBlank(),
+                modifier = Modifier.weight(1f).height(50.dp).testTag("create_project_confirm_button")
+            ) {
+                Text("Create")
+            }
+        }
     }
-    return isSameDay(yesterday, target)
 }

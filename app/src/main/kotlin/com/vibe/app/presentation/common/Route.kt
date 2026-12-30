@@ -1,18 +1,29 @@
 package com.vibe.app.presentation.common
 
-object Route {
-    const val SETUP_ROUTE = "setup_route"
-    const val SETUP_PLATFORM_TYPE = "setup_platform_type"
-    const val SETUP_PLATFORM_WIZARD = "setup_platform_wizard"
-    const val SETUP_COMPLETE = "setup_complete"
+import kotlinx.serialization.Serializable
 
-    const val CHAT_LIST = "chat_list"
-    const val CHAT_ROOM = "chat_room/{chatRoomId}?enabled={enabledPlatforms}"
-    const val DIAGNOSTIC = "diagnostic/{chatRoomId}"
+sealed interface Route {
+    @Serializable
+    data object Setup : Route
 
-    const val SETTING_ROUTE = "setting_route"
-    const val SETTINGS = "settings"
-    const val PLATFORM_SETTINGS = "platform_settings/{platformUid}"
-    const val ABOUT_PAGE = "about"
-    const val LICENSE = "license"
+    @Serializable
+    data object Home : Route
+
+    @Serializable
+    data class Workspace(val projectId: Long) : Route
+
+    @Serializable
+    data class Files(val projectId: Long) : Route
+
+    @Serializable
+    data class Diagnostics(val projectId: Long) : Route
+
+    @Serializable
+    data object Providers : Route
+
+    @Serializable
+    data object Settings : Route
+
+    @Serializable
+    data object About : Route
 }

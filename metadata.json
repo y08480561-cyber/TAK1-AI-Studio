@@ -1,0 +1,6 @@
+{
+  "name": "VibeApp",
+  "description": "On-device Android app builder studio with multi-provider AI agent loops, real Java/XML workspace management, snapshots, and a multi-stage validation and packaging pipeline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

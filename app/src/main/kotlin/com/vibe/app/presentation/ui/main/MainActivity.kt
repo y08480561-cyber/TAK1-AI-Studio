@@ -4,44 +4,127 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import dagger.hilt.android.AndroidEntryPoint
-import com.vibe.app.presentation.common.LocalDynamicTheme
-import com.vibe.app.presentation.common.LocalThemeMode
-import com.vibe.app.presentation.common.SetupNavGraph
-import com.vibe.app.presentation.common.ThemeSettingProvider
+import androidx.navigation.toRoute
+import com.vibe.app.VibeApplication
+import com.vibe.app.presentation.common.Route
 import com.vibe.app.presentation.theme.VibeAppTheme
+import com.vibe.app.presentation.ui.chat.WorkspaceScreen
+import com.vibe.app.presentation.ui.diagnostic.DiagnosticScreen
+import com.vibe.app.presentation.ui.files.FilesEditorScreen
+import com.vibe.app.presentation.ui.home.HomeScreen
+import com.vibe.app.presentation.ui.setting.AboutScreen
+import com.vibe.app.presentation.ui.setting.ProvidersScreen
+import com.vibe.app.presentation.ui.setting.SettingsScreen
+import com.vibe.app.presentation.ui.setup.SetupScreen
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    private val mainViewModel: MainViewModel by viewModels()
-
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().apply {
-            setKeepOnScreenCondition {
-                !mainViewModel.isReady.value
-            }
-        }
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-
-        // Prevent keyboard from pushing the entire view up - composable handles insets via imePadding()
-        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
-
+        enableEdgeToEdge()
+        val container = (application as VibeApplication).container
         setContent {
-            val navController = rememberNavController()
+            val viewModel: MainViewModel = viewModel(factory = MainViewModel.factory(container))
+            val settings by viewModel.settings.collectAsStateWithLifecycle()
 
-            ThemeSettingProvider {
-                VibeAppTheme(
-                    dynamicTheme = LocalDynamicTheme.current,
-                    themeMode = LocalThemeMode.current
-                ) {
-                    SetupNavGraph(navController)
+            VibeAppTheme(
+                themeMode = settings.themeMode,
+                dynamicColor = settings.dynamicColor
+            ) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    VibeNavHost(
+                        viewModel = viewModel,
+                        startAtSetup = !settings.onboardingCompleted
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun VibeNavHost(
+    viewModel: MainViewModel,
+    startAtSetup: Boolean
+) {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = if (startAtSetup) Route.Setup else Route.Home
+    ) {
+        composable<Route.Setup> {
+            SetupScreen(
+                viewModel = viewModel,
+                onFinished = {
+                    viewModel.completeOnboarding()
+                    navController.navigate(Route.Home) {
+                        popUpTo(Route.Setup) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable<Route.Home> {
+            HomeScreen(
+                viewModel = viewModel,
+                onOpenWorkspace = { projectId -> navController.navigate(Route.Workspace(projectId)) },
+                onOpenProviders = { navController.navigate(Route.Providers) },
+                onOpenSettings = { navController.navigate(Route.Settings) }
+            )
+        }
+        composable<Route.Workspace> { entry ->
+            val route = entry.toRoute<Route.Workspace>()
+            WorkspaceScreen(
+                projectId = route.projectId,
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenFiles = { navController.navigate(Route.Files(route.projectId)) },
+                onOpenDiagnostics = { navController.navigate(Route.Diagnostics(route.projectId)) },
+                onOpenProviders = { navController.navigate(Route.Providers) }
+            )
+        }
+        composable<Route.Files> { entry ->
+            val route = entry.toRoute<Route.Files>()
+            FilesEditorScreen(
+                projectId = route.projectId,
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenDiagnostics = { navController.navigate(Route.Diagnostics(route.projectId)) }
+            )
+        }
+        composable<Route.Diagnostics> { entry ->
+            val route = entry.toRoute<Route.Diagnostics>()
+            DiagnosticScreen(
+                projectId = route.projectId,
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenFiles = { navController.navigate(Route.Files(route.projectId)) }
+            )
+        }
+        composable<Route.Providers> {
+            ProvidersScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable<Route.Settings> {
+            SettingsScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenProviders = { navController.navigate(Route.Providers) },
+                onOpenAbout = { navController.navigate(Route.About) }
+            )
+        }
+        composable<Route.About> {
+            AboutScreen(onBack = { navController.popBackStack() })
         }
     }
 }
